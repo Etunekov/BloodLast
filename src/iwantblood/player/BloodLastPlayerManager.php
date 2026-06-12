@@ -30,6 +30,7 @@ class BloodLastPlayerManager {
         $bp = $this->players[$uuid] ?? null;
         if ($bp !== null) {
             $this->storage->saveData($bp->getData());
+            $this->storage->flush($bp->getData()->getPlayerName());
         }
         unset($this->players[$uuid]);
     }
@@ -55,5 +56,6 @@ class BloodLastPlayerManager {
         foreach ($this->players as $bp) {
             $this->storage->saveData($bp->getData());
         }
+        $this->storage->flushAll();
     }
 }

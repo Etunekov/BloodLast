@@ -24,4 +24,16 @@ class BloodLastPlayerStorage{
     public function saveData(BloodPlayerData $data): void{
         $this->database->savePlayerData($data);
     }
+
+    public function flush(string $playerName): void{
+        $this->database->flush($playerName);
+    }
+
+    public function flushAll(): void{
+        $this->database->flushAll();
+    }
+
+    public function getDatabase(): PlayerDatabase{
+        return $this->database;
+    }
 }
