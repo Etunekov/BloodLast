@@ -4,15 +4,24 @@ declare(strict_types=1);
 
 namespace iwantblood\player;
 
-use pocketmine\Player;
+use iwantblood\Loader;
+use iwantblood\player\data\BloodPlayerData;
 
 class BloodLastPlayerStorage{
 
+    private PlayerDatabase $database;
+
     public function __construct(
         private Loader $loader
-    ) {}
+    ) {
+        $this->database = new PlayerDatabase($loader);
+    }
 
-    public function fetchPlayerData(string $playerName): void{
+    public function loadData(string $playerName, string $uuid): BloodPlayerData{
+        return $this->database->loadPlayerData($playerName, $uuid);
+    }
 
+    public function saveData(BloodPlayerData $data): void{
+        $this->database->savePlayerData($data);
     }
 }

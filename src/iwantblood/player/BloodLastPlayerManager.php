@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace iwantblood\player;
 
+use iwantblood\Loader;
 use pocketmine\Player;
 
 class BloodLastPlayerManager {
@@ -12,17 +13,24 @@ class BloodLastPlayerManager {
 
     private BloodLastPlayerStorage $storage;
 
-    public function __construct() {
-        $this->storage = new BloodLastPlayerStorage();
+    public function __construct(
+        private Loader $loader
+    ) {
+        $this->storage = new BloodLastPlayerStorage($loader);
     }
 
     public function addPlayer(Player $player): void{
-        $uuid = $player->getUniqueId();
-        $this->players[$uuid] = new BloodLastPlayer($player);
+        $uuid = $player->getUniqueId()->toString();
+        $data = $this->storage->loadData($player->getName(), $uuid);
+        $this->players[$uuid] = new BloodLastPlayer($player, $data);
     }
 
     public function removePlayer(Player $player): void{
-        $uuid = $player->getUniqueId();
+        $uuid = $player->getUniqueId()->toString();
+        $bp = $this->players[$uuid] ?? null;
+        if ($bp !== null) {
+            $this->storage->saveData($bp->getData());
+        }
         unset($this->players[$uuid]);
     }
 
@@ -30,6 +38,9 @@ class BloodLastPlayerManager {
         return $this->players[$uuid] ?? null;
     }
 
+    public function getPlayerByPlayer(Player $player): ?BloodLastPlayer{
+        return $this->players[$player->getUniqueId()->toString()] ?? null;
+    }
 
     /** @return array<string, BloodLastPlayer> */
     public function getPlayers(): array{
@@ -38,5 +49,11 @@ class BloodLastPlayerManager {
 
     public function getStorage(): BloodLastPlayerStorage{
         return $this->storage;
+    }
+
+    public function saveAll(): void{
+        foreach ($this->players as $bp) {
+            $this->storage->saveData($bp->getData());
+        }
     }
 }
