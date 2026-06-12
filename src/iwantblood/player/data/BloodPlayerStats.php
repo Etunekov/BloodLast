@@ -24,6 +24,10 @@ class BloodPlayerStats {
 
     public function getExp(): float{ return $this->exp; }
     public function setExp(float $exp): void{ $this->exp = $exp; }
+    public function addExp(float $amount): void{
+        $this->exp += $amount;
+        $this->checkLevelUp();
+    }
 
     public function getLevel(): int{ return $this->level; }
     public function setLevel(int $level): void{ $this->level = $level; }
@@ -32,6 +36,19 @@ class BloodPlayerStats {
     public function setMoney(int $money): void{ $this->money = $money; }
     public function addMoney(int $amount): void{ $this->money += $amount; }
     public function removeMoney(int $amount): void{ $this->money = max(0, $this->money - $amount); }
+
+    public function getExpToNextLevel(): int{
+        return $this->level * 100;
+    }
+
+    private function checkLevelUp(): void{
+        $needed = $this->getExpToNextLevel();
+        while ($this->exp >= $needed) {
+            $this->exp -= $needed;
+            $this->level++;
+            $needed = $this->getExpToNextLevel();
+        }
+    }
 
     public function toArray(): array{
         return [
