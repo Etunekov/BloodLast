@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace iwantblood\game\npc;
 
+use iwantblood\game\quest\Quest;
 use iwantblood\Loader;
+use pocketmine\math\Vector3;
 use pocketmine\Player;
 use pocketmine\utils\Config;
 
@@ -34,7 +36,7 @@ class NPCManager {
                 id: $id,
                 name: (string)($npcData["name"] ?? $id),
                 skinId: (string)($npcData["skin"] ?? "standard"),
-                position: new \pocketmine\math\Vector3(
+                position: new Vector3(
                     (float)$pos[0], (float)$pos[1], (float)$pos[2]
                 ),
                 level: null,
@@ -120,7 +122,7 @@ class NPCManager {
                         $player->sendMessage("§e✦ Доступен квест: §f{$quest->getName()}");
                         $player->sendMessage("§7{$quest->getDescription()}");
                         $player->sendMessage("§aИспользуйте §f/quest accept {$questId}§a, чтобы взять задание.");
-                    } elseif ($progress->getStatus() === \iwantblood\game\quest\Quest::STATUS_ACTIVE) {
+                    } elseif ($progress->getStatus() === Quest::STATUS_ACTIVE) {
                         // Check if quest can be completed by talking
                         foreach ($quest->getObjectives() as $obj) {
                             if ($obj->getType() === "talk" && $obj->getTarget() === $npcId) {

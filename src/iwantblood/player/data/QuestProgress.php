@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace iwantblood\player\data;
 
+use iwantblood\game\quest\Quest;
+
 class QuestProgress {
 
     /** @param array<string, int> $objectiveProgress [objectiveTarget => currentAmount] */
@@ -33,7 +35,7 @@ class QuestProgress {
     public function setCompletedAt(int $time): void{ $this->completedAt = $time; }
 
     public function isComplete(): bool{
-        return $this->status === \iwantblood\game\quest\Quest::STATUS_COMPLETED;
+        return $this->status === Quest::STATUS_COMPLETED;
     }
 
     public function toArray(): array{

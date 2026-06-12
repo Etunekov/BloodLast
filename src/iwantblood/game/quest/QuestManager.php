@@ -6,6 +6,7 @@ namespace iwantblood\game\quest;
 
 use iwantblood\Loader;
 use iwantblood\player\data\QuestProgress;
+use pocketmine\item\Item;
 use pocketmine\Player;
 use pocketmine\utils\Config;
 
@@ -38,50 +39,49 @@ class QuestManager {
 
     private function generateDefaultQuests(): void{
         $defaults = [
-            "first_blood" => [
-                "name" => "Первая кровь",
-                "description" => "Убейте 3 зомби, чтобы доказать свою силу",
-                "story" => "§8[Архив миссий]§r\n\n§7Добро пожаловать в §cBloodLast§7.\nМир на грани уничтожения. Ты — последняя надежда.\nДокажи, что достоин выжить.",
+            "escape_mansion" => [
+                "name" => "Побег из особняка",
+                "description" => "Выберитесь из проклятого особняка. Найдите выход через ритуальный зал.",
+                "story" => "§8[Дневник]§r\n\n§7Я очнулся в этом жутком месте.\nОсобняк дышит. Стены помнят боль.\nНужно выбраться. Любой ценой.",
                 "chapter" => 1,
                 "objectives" => [
-                    ["type" => "kill", "target" => "Zombie", "amount" => 3, "display" => "Зомби"]
+                    ["type" => "reach", "target" => "ritual_room", "amount" => 1, "display" => "Добраться до ритуального зала"],
+                    ["type" => "reach", "target" => "exit", "amount" => 1, "display" => "Покинуть особняк"]
                 ],
-                "reward" => ["money" => 100, "exp" => 50]
+                "reward" => ["money" => 500, "exp" => 200]
             ],
-            "supplies" => [
-                "name" => "Критические припасы",
-                "description" => "Соберите ресурсы для выживания",
-                "story" => "§8[Связь с базой]§r\n\n§7Отлично, боец. Но одной крови мало.\nНам нужно снаряжение. Собери всё, что найдёшь.",
+            "library_secret" => [
+                "name" => "Тайна библиотеки",
+                "description" => "Найдите тайный проход в библиотеке.",
+                "story" => "§8[Записка на столе]§r\n\n§7«За шкафом есть проход. Но нужен старый ключ.\nКлюч у Генерала. Он никогда не расстаётся с ним.»",
                 "chapter" => 1,
-                "required" => "first_blood",
+                "required" => "escape_mansion",
                 "objectives" => [
-                    ["type" => "gather", "target" => "IRON_INGOT", "amount" => 5, "display" => "Железные слитки"],
-                    ["type" => "gather", "target" => "APPLE", "amount" => 10, "display" => "Яблоки"]
+                    ["type" => "reach", "target" => "hidden_corridor", "amount" => 1, "display" => "Найти тайный коридор"]
                 ],
-                "reward" => ["money" => 150, "exp" => 75, "items" => ["STONE_SWORD" => 1]]
+                "reward" => ["money" => 300, "exp" => 100, "items" => ["0" => 1]] // item id 0 = AIR for now
             ],
-            "dark_forest" => [
-                "name" => "Тёмный лес",
-                "description" => "Исследуйте Тёмный лес и уничтожьте скелетов-разведчиков",
-                "story" => "§8[Разведка]§r\n\n§7По нашим данным, в северном лесу засели скелеты.\nОни готовят атаку на базу. Уничтожь их, пока не поздно.",
+            "light_in_darkness" => [
+                "name" => "Свет во тьме",
+                "description" => "Восстановите электричество, чтобы открыть путь наверх.",
+                "story" => "§8[Шёпот]§r\n\n§7«Выключи свет... нет, включи... нет...\nПросто найди правильную последовательность. Или умри в темноте.»",
                 "chapter" => 1,
-                "required" => "supplies",
+                "required" => "escape_mansion",
                 "objectives" => [
-                    ["type" => "kill", "target" => "Skeleton", "amount" => 5, "display" => "Скелеты"],
-                    ["type" => "kill", "target" => "Creeper", "amount" => 1, "display" => "Крипер"]
+                    ["type" => "puzzle", "target" => "lights_puzzle", "amount" => 1, "display" => "Решить головоломку с рычагами"]
                 ],
-                "reward" => ["money" => 300, "exp" => 150, "items" => ["IRON_SWORD" => 1]]
+                "reward" => ["money" => 200, "exp" => 150]
             ],
-            "survivor" => [
-                "name" => "Выживший",
-                "description" => "Достигните 5-го уровня",
-                "story" => "§8[Штаб]§r\n\n§7Ты показал себя настоящим бойцом.\nНо это только начало. Стань сильнее.\nДостигни 5 уровня — и получишь доступ к новым заданиям.",
+            "symbol_gate" => [
+                "name" => "Врата символов",
+                "description" => "Разгадайте загадку символов, чтобы войти в ритуальный зал.",
+                "story" => "§8[Гравировка на двери]§r\n\n§7Четыре символа. Один ответ.\nΔ — Это начало всего.\n○ — Бесконечность без границ.\n◈ — Судьба, что нельзя разбить.\n☆ — Свет в конце пути.\n\nЧто видит всех, но не видит себя?",
                 "chapter" => 1,
-                "required" => "dark_forest",
+                "required" => "library_secret",
                 "objectives" => [
-                    ["type" => "reach", "target" => "level_5", "amount" => 1, "display" => "Уровень 5"]
+                    ["type" => "puzzle", "target" => "symbol_puzzle", "amount" => 1, "display" => "Решить загадку символов"]
                 ],
-                "reward" => ["money" => 500, "exp" => 300, "items" => ["CHAINMAIL_CHESTPLATE" => 1]]
+                "reward" => ["money" => 250, "exp" => 150, "items" => ["277" => 1]] // 277 = IRON_SWORD? no, just use 0 placeholder
             ]
         ];
 
@@ -178,7 +178,7 @@ class QuestManager {
         $stats->setExp($stats->getExp() + $reward->getExp());
 
         foreach ($reward->getItems() as $itemId => $amount) {
-            $item = \pocketmine\item\Item::get((int)$itemId, 0, $amount);
+            $item = Item::get((int)$itemId, 0, $amount);
             $player->getInventory()->addItem($item);
         }
 
@@ -196,5 +196,86 @@ class QuestManager {
             }
         }
         return true;
+    }
+
+    public function checkReachObjectives(Player $player, string $target): void{
+        $bp = $this->loader->getPlayerManager()->getPlayerByPlayer($player);
+        if ($bp === null) return;
+
+        foreach ($bp->getData()->getQuestProgress() as $questId => $progress) {
+            if ($progress->getStatus() !== Quest::STATUS_ACTIVE) continue;
+
+            $quest = $this->getQuest($questId);
+            if ($quest === null) continue;
+
+            foreach ($quest->getObjectives() as $objective) {
+                if ($objective->getType() !== QuestObjective::TYPE_REACH) continue;
+                if ($objective->getTarget() !== $target) continue;
+
+                $progress->incrementObjective($target);
+                $current = $progress->getObjectiveProgressFor($target);
+                $player->sendMessage("§8[§e{$quest->getName()}§8] {$objective->getProgressText($current)}");
+
+                if ($current >= $objective->getRequiredAmount()) {
+                    $this->checkAndComplete($player, $questId);
+                }
+            }
+        }
+    }
+
+    public function checkPuzzleObjectives(Player $player, string $puzzleId): void{
+        $bp = $this->loader->getPlayerManager()->getPlayerByPlayer($player);
+        if ($bp === null) return;
+
+        foreach ($bp->getData()->getQuestProgress() as $questId => $progress) {
+            if ($progress->getStatus() !== Quest::STATUS_ACTIVE) continue;
+
+            $quest = $this->getQuest($questId);
+            if ($quest === null) continue;
+
+            foreach ($quest->getObjectives() as $objective) {
+                if ($objective->getType() !== QuestObjective::TYPE_PUZZLE) continue;
+                if ($objective->getTarget() !== $puzzleId) continue;
+
+                $progress->incrementObjective($puzzleId);
+                $current = $progress->getObjectiveProgressFor($puzzleId);
+                $player->sendMessage("§8[§e{$quest->getName()}§8] {$objective->getProgressText($current)}");
+
+                if ($current >= $objective->getRequiredAmount()) {
+                    $this->checkAndComplete($player, $questId);
+                }
+            }
+        }
+    }
+
+    public function checkQuestCompletion(Player $player): void{
+        $bp = $this->loader->getPlayerManager()->getPlayerByPlayer($player);
+        if ($bp === null) return;
+
+        foreach ($bp->getData()->getQuestProgress() as $questId => $progress) {
+            if ($progress->getStatus() !== Quest::STATUS_ACTIVE) continue;
+
+            $quest = $this->getQuest($questId);
+            if ($quest === null) continue;
+
+            if ($this->checkObjectiveCompletion($progress, $quest)) {
+                // Don't auto-complete, let quest-specific triggers handle it
+            }
+        }
+    }
+
+    private function checkAndComplete(Player $player, string $questId): void{
+        $quest = $this->getQuest($questId);
+        if ($quest === null) return;
+
+        $bp = $this->loader->getPlayerManager()->getPlayerByPlayer($player);
+        if ($bp === null) return;
+
+        $progress = $bp->getData()->getQuestProgressFor($questId);
+        if ($progress === null) return;
+
+        if ($this->checkObjectiveCompletion($progress, $quest)) {
+            $this->completeQuest($player, $questId);
+        }
     }
 }

@@ -10,6 +10,7 @@ class QuestObjective {
     public const TYPE_GATHER = "gather";
     public const TYPE_TALK = "talk";
     public const TYPE_REACH = "reach";
+    public const TYPE_PUZZLE = "puzzle";
 
     public function __construct(
         private string $type,
@@ -49,6 +50,7 @@ class QuestObjective {
             self::TYPE_GATHER => "§7Собрать §a{$this->getDisplayName()}§7: §e{$current}§7/§e{$this->requiredAmount}",
             self::TYPE_TALK => "§7Поговорить с §b{$this->getDisplayName()}",
             self::TYPE_REACH => "§7Добраться до §d{$this->getDisplayName()}",
+            self::TYPE_PUZZLE => "§7Решить §5{$this->getDisplayName()}§7: §e{$current}§7/§e{$this->requiredAmount}",
             default => "§7{$this->getDisplayName()}: §e{$current}§7/§e{$this->requiredAmount}"
         };
     }
